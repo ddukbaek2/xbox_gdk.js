@@ -50,10 +50,21 @@ DLL 넷은 이렇습니다. 이 리포에는 들어 있지 않습니다. 게임�
 ## 설치
 
 ```bash
-npm install github:ddukbaek2/xbox_gdk.js#dev
+npm install github:ddukbaek2/xbox_gdk.js#release
+```
+
+판을 고정하려면 태그로 적습니다.
+
+```bash
+npm install github:ddukbaek2/xbox_gdk.js#v0.1.0
 ```
 
 git 서브모듈로 넣어 쓸 수도 있습니다. 그때는 쓰는 쪽에 `koffi` 를 설치합니다.
+
+```bash
+git submodule add -b release https://github.com/ddukbaek2/xbox_gdk.js.git libs/xbox_gdk.js
+npm install koffi
+```
 
 ## 빠른 시작
 
