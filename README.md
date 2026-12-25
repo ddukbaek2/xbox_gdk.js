@@ -194,10 +194,12 @@ catch (error) {
 **1. 게임을 Electron 으로 묶습니다.** npm 은 그 운영체제의 koffi 만 깔기 때문에 이것도 윈도우에서 합니다.
 
 ```bash
-npx @electron/packager . game --platform=win32 --arch=x64 --out=dist --asar.unpackDir="node_modules/@koromix"
+npx @electron/packager . game --platform=win32 --arch=x64 --out=dist --asar.unpackDir="node_modules/@koromix" --ignore="\.lib$"
 ```
 
-koffi 의 네이티브 파일은 asar 밖에 있어야 읽힙니다. electron-builder 를 쓰면 `"asarUnpack": ["node_modules/@koromix/**"]` 로 두고, 설치 파일이 아니라 폴더(`win-unpacked`)를 씁니다.
+- koffi 의 네이티브 파일은 asar 밖에 있어야 읽힙니다. (`--asar.unpackDir`)
+- koffi 의 꾸러미에 든 `koffi.lib` 는 빼야 합니다. 실행에는 쓰지 않는 파일인데, 들어 있으면 `makepkg` 의 제출 검사기가 확장자 때문에 실패로 봅니다. (`--ignore`)
+- electron-builder 를 쓰면 `"asarUnpack": ["node_modules/@koromix/**"]` 와 `"files": ["**/*", "!**/*.lib"]` 로 두고, 설치 파일이 아니라 폴더(`win-unpacked`)를 씁니다. (electron-builder 로는 확인하지 않았습니다)
 
 **2. 묶은 폴더에 로고 PNG 를 넣습니다.** 100x100, 150x150, 44x44, 480x480, 시작 화면 1920x1080 입니다.
 
