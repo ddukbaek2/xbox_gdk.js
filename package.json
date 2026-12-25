@@ -1,0 +1,38 @@
+{
+	"name": "xbox_gdk.js",
+	"version": "0.1.0",
+	"description": "엑스박스 PC 의 Microsoft GDK 를 koffi 로 직접 부르는 Node.js, Electron 모듈. 로그인, 도전 과제, 클라우드 세이브를 씁니다.",
+	"main": "xbox_gdk.js",
+	"files": [
+		"xbox_gdk.js",
+		"electron/preload.js",
+		"vanilla/package.json",
+		"vanilla/xboxplatformservice.js",
+		"README.md",
+		"UPDATE.md",
+		"LICENSE"
+	],
+	"scripts": {
+		"test": "node --test"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/ddukbaek2/xbox_gdk.js.git"
+	},
+	"keywords": [
+		"xbox",
+		"gdk",
+		"xbox-pc",
+		"microsoft-store",
+		"electron",
+		"koffi"
+	],
+	"author": "ddukbaek2",
+	"license": "MIT",
+	"engines": {
+		"node": ">=18"
+	},
+	"dependencies": {
+		"koffi": "^3.5.1"
+	}
+}

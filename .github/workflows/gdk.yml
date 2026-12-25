@@ -1,0 +1,80 @@
+# 윈도우 확인. (진짜 Microsoft GDK 로 모듈, 묶은 Electron 예제, 꾸러미를 본다)
+# - 손으로만 돌린다(workflow_dispatch). 로컬에서 node --test 가 통과한 뒤 마지막 확인으로 한 번 돌린다.
+# - GDK 는 마이크로소프트가 NuGet 에 올린 꾸러미를 그때 받아 이 기계에서만 쓴다. 저장소, 캐시, 아티팩트에 GDK 파일을 두지 않는다.
+# - 이 기계에는 게이밍 서비스와 로그인한 계정이 없다. 그래서 보는 것은 DLL 을 열고 함수를 다 찾는지, 시작을 불렀을 때 무너지지 않고 까닭이 오는지, 진짜 makepkg 가 꾸러미를 묶는지까지다.
+#   로그인, 도전 과제, 세이브 폴더가 실제로 되는지는 게이밍 서비스와 시험 계정이 있는 윈도우에서 본다.
+name: 윈도우 확인
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GDK_VERSION: 2610.0.9661
+  ELECTRON_VERSION: 45.8.2
+  PACKAGER_VERSION: 20.3.1
+  # 꾸러미 도구(tools/gdkpackage)를 가져올 vanilla-engine 의 판.
+  ENGINE_VERSION: v0.4.4
+
+jobs:
+  gdk:
+    name: GDK
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: 모듈 받기
+        uses: actions/checkout@v7
+
+      - name: 꾸러미 도구 받기
+        uses: actions/checkout@v7
+        with:
+          repository: ddukbaek2/vanilla-engine
+          ref: ${{ env.ENGINE_VERSION }}
+          path: engine
+
+      - name: 의존 깔기
+        run: |
+          node --version
+          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/tools" "@electron/packager@$PACKAGER_VERSION"
+
+      - name: GDK 받기
+        run: |
+          mkdir -p "$RUNNER_TEMP/gdk"
+          for name in windows core; do
+            curl -sSfL -o "$RUNNER_TEMP/$name.zip" "https://api.nuget.org/v3-flatcontainer/microsoft.gdk.$name/$GDK_VERSION/microsoft.gdk.$name.$GDK_VERSION.nupkg"
+            7z x -y -bso0 -o"$(cygpath -w "$RUNNER_TEMP/gdk/$name")" "$(cygpath -w "$RUNNER_TEMP/$name.zip")"
+          done
+
+      - name: 시험 (진짜 DLL 까지)
+        run: |
+          export XBOX_GDK_LIBRARY_PATH="$(cygpath -w "$RUNNER_TEMP/gdk/windows/native/261000/windows/bin/x64")"
+          node --test tests/*.test.js
+
+      - name: Electron 예제 묶기
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/electron/stage.js "$RUNNER_TEMP/app"
+          node "$RUNNER_TEMP/tools/node_modules/@electron/packager/bin/electron-packager.mjs" "$RUNNER_TEMP/app" game --platform=win32 --arch=x64 --electron-version=$ELECTRON_VERSION --out="$RUNNER_TEMP/packaged" --asar.unpackDir="node_modules/@koromix"
+          node .github/scripts/gdkcontent.js "$RUNNER_TEMP/packaged/game-win32-x64" "$RUNNER_TEMP/gdk.json"
+
+      - name: 꾸러미 짓기
+        if: ${{ !cancelled() }}
+        run: |
+          cargo run --manifest-path engine/Cargo.toml -p vanilla-engine-gdkpackage -- "$RUNNER_TEMP/gdk.json" --content "$RUNNER_TEMP/packaged/game-win32-x64" --gdk "$RUNNER_TEMP/gdk" --out "$RUNNER_TEMP/package"
+          node .github/scripts/checkpackage.js "$RUNNER_TEMP/package"
+
+      - name: 묶은 예제 띄우기
+        if: ${{ !cancelled() }}
+        run: |
+          node .github/scripts/runpackagedapp.js "$RUNNER_TEMP/packaged/game-win32-x64/game.exe" "$RUNNER_TEMP/check.json"
+
+      - name: 꾸러미 짓기의 검사 기록
+        if: ${{ !cancelled() }}
+        run: |
+          head -c 6000 "$RUNNER_TEMP"/package/Validator_*.xml

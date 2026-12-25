@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+	<title>xbox_gdk.js 예제</title>
+	<style>
+		body { font-family: sans-serif; margin: 24px; }
+		button { margin: 0 8px 8px 0; padding: 8px 12px; }
+		pre { background: #f0f0f0; padding: 12px; white-space: pre-wrap; }
+	</style>
+</head>
+<body>
+	<p id="user">확인하는 중</p>
+	<p>
+		<button id="signInSilent">로그인 (화면 없이)</button>
+		<button id="signInAllowUi">로그인 (없으면 화면)</button>
+		<button id="achievement">도전 과제 1 채우기</button>
+	</p>
+	<p>
+		<button id="openSave">세이브 폴더 열기</button>
+		<button id="writeSave">쓰기</button>
+		<button id="readSave">읽기</button>
+		<button id="listSave">목록</button>
+		<button id="removeSave">지우기</button>
+	</p>
+	<pre id="log"></pre>
+	<script src="index.js"></script>
+</body>
+</html>
