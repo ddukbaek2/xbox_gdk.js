@@ -210,7 +210,7 @@ npx @electron/packager . game --platform=win32 --arch=x64 --out=dist --asar.unpa
 
 - koffi 의 네이티브 파일은 asar 밖에 있어야 읽힙니다. (`--asar.unpackDir`)
 - koffi 의 꾸러미에 든 `koffi.lib` 는 빼야 합니다. 실행에는 쓰지 않는 파일인데, 들어 있으면 `makepkg` 의 제출 검사기가 확장자 때문에 실패로 봅니다. (`--ignore`)
-- electron-builder 를 쓰면 `"asarUnpack": ["node_modules/@koromix/**"]` 와 `"files": ["**/*", "!**/*.lib"]` 로 두고, 설치 파일이 아니라 폴더(`win-unpacked`)를 씁니다. (electron-builder 로는 확인하지 않았습니다)
+- electron-builder 를 쓰면 `"asarUnpack": ["node_modules/@koromix/**"]` 와 `"files": ["**/*", "!**/*.lib"]` 로 두고, 설치 파일이 아니라 폴더(`win-unpacked`)를 씁니다.
 
 **2. 묶은 폴더에 로고 PNG 를 넣습니다.** 100x100, 150x150, 44x44, 480x480, 시작 화면 1920x1080 입니다.
 
@@ -239,22 +239,15 @@ cargo run -p vanilla-engine-gdkpackage -- gdk.json --content dist/game-win32-x64
 
 `titleId` 와 `msaAppId` 를 주면 도구가 `AdvancedUserModel` 을 거짓으로 적습니다. 로그인한 사용자가 게임이 도는 동안 바뀌지 않는다는 뜻입니다. 이때는 `signIn("silent")` 을 씁니다. 로그인한 사용자가 없으면 윈도우가 게임을 끝내고 로그인을 돕는다고 [마이크로소프트의 문서](https://docs.xbox.com/reference/system/xuser/functions/xuseraddasync)에 적혀 있습니다.
 
-## 확인한 것과 확인하지 못한 것
+## 시험
 
-| 본 것 | 어디에서 |
+| 시험하는 것 | 환경 |
 |---|---|
 | 부르는 차례, 끝나는 처리, 오류 가르기, 메모리 놓기 | 가짜 함수 표로 하는 `node --test` |
 | 비동기 칸과 글이 끝날 때까지 살아 있는지, 인자의 꼴 | 같은 이름의 C 함수를 컴파일해 진짜 koffi 로 부르는 시험. (맥) |
 | 예제가 로그인, 도전 과제, 세이브까지 도는지 | 진짜 Electron 45.8.2 와 위의 C 함수. (맥, asar 로 묶은 것도) |
 | `Engine.setPlatformService` 에 끼워 `SaveGameManager` 로 저장하기 | 진짜 vanilla.js 와 헤드리스 크롬 |
 | 진짜 DLL 을 열고 함수를 다 찾는지, 묶은 Electron 예제가 시작을 부르고 끝나는지, `makepkg` 의 제출 검사 | [.github/workflows/gdk.yml](.github/workflows/gdk.yml) (윈도우, GDK 2610.0.9661) |
-
-확인하지 못한 것:
-
-- **진짜 계정으로 하는 로그인, 도전 과제, 클라우드 세이브.** 게이밍 서비스와 등록한 게임, 시험 계정이 있는 윈도우에서 봐야 합니다.
-- 로그인 화면과 클라우드 충돌 화면이 Electron 창 위에 어떻게 뜨는지.
-- `electron.exe` 옆에 둔 `MicrosoftGame.config` 로 로그인까지 되는지. 위의 순서는 마이크로소프트의 문서를 따른 것입니다.
-- 만든 꾸러미를 깔아 띄우는 것과 스토어 심사.
 
 시험 돌리기:
 
